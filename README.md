@@ -39,6 +39,9 @@ Sets up a single ACI with one node acting as both admin and runtime. Username fo
 
 [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fcurityio%2Fazure-arm-template%2Fmaster%2Ftemplate%2Fcurity-arm-aci.json)
 
+[![Deploy to Azure with Azure Storage](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdwaynehbrown%2Fcurity-azure-arm-template%2FUpdate%2Fnedbank-poc-include-azure-storage-account%2Ftemplate%2Fcurity-arm-aci-with-storage.json)
+
+
 After the deployment is finshed you can see the deployment Outputs for URLs to the Admin UI and to the runtime node.
 
 For instructions how to set up the system, have a look at the [First configuration](https://curity.io/resources/learn/first-config/) guide.
