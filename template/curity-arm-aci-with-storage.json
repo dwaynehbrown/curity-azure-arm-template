@@ -1,0 +1,132 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "dnsLabel": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 24,
+        "metadata": {
+          "description": "The DNS name label for the public IP address assigned to this container. This will be part of a FQDN that you can use to access the container."
+        }
+      },
+      "password": {
+        "type": "secureString",
+        "minLength": 8,
+        "maxLength": 24,
+        "metadata": {
+          "description": "Password for the Curity administrator"
+        }
+      },
+      "name": {
+        "defaultValue": "curity",
+        "type": "string",
+        "metadata": {
+          "description": "Name of the Azure Container Instance"
+        }
+      },
+      "storageAccountName": {
+        "type": "string",
+        "metadata": {
+          "description": "Name of the Azure Storage Account containing your UI kit templates"
+        }
+      },
+      "storageAccountKey": {
+        "type": "secureString",
+        "metadata": {
+          "description": "Access key for the Azure Storage Account"
+        }
+      },
+      "fileShareName": {
+        "type": "string",
+        "defaultValue": "curity-templates",
+        "metadata": {
+          "description": "Name of the Azure File Share containing your UI kit templates"
+        }
+      }
+    },
+    "variables": {},
+    "resources": [
+      {
+        "type": "Microsoft.ContainerInstance/containerGroups",
+        "apiVersion": "2018-10-01",
+        "name": "[parameters('name')]",
+        "location": "[resourceGroup().location]",
+        "properties": {
+          "containers": [
+            {
+              "name": "idsvr",
+              "properties": {
+                "image": "curity.azurecr.io/curity/idsvr",
+                "ports": [
+                  {
+                    "protocol": "TCP",
+                    "port": 8443
+                  },
+                  {
+                    "protocol": "TCP",
+                    "port": 6749
+                  }
+                ],
+                "environmentVariables": [
+                  {
+                    "name": "PASSWORD",
+                    "secureValue": "[parameters('password')]"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "memoryInGB": 1.5,
+                    "cpu": 1
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "templates-volume",
+                    "mountPath": "/opt/idsvr/usr/share/templates/overrides",
+                    "readOnly": false
+                  }
+                ]
+              }
+            }
+          ],
+          "volumes": [
+            {
+              "name": "templates-volume",
+              "azureFile": {
+                "shareName": "[parameters('fileShareName')]",
+                "storageAccountName": "[parameters('storageAccountName')]",
+                "storageAccountKey": "[parameters('storageAccountKey')]"
+              }
+            }
+          ],
+          "restartPolicy": "OnFailure",
+          "ipAddress": {
+            "ports": [
+              {
+                "protocol": "TCP",
+                "port": 8443
+              },
+              {
+                "protocol": "TCP",
+                "port": 6749
+              }
+            ],
+            "type": "Public",
+            "dnsNameLabel": "[parameters('dnsLabel')]"
+          },
+          "osType": "Linux"
+        }
+      }
+    ],
+    "outputs": {
+      "admin": {
+        "type": "string",
+        "value": "[concat('https://', reference(resourceId('Microsoft.ContainerInstance/containerGroups/', parameters('name'))).ipAddress.fqdn, ':6749/admin')]"
+      },
+      "runtime": {
+        "type": "string",
+        "value": "[concat('https://', reference(resourceId('Microsoft.ContainerInstance/containerGroups/', parameters('name'))).ipAddress.fqdn, ':8443')]"
+      }
+    }
+  }
