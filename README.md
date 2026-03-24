@@ -24,7 +24,7 @@ az deployment group create \
   --template-file template/curity-arm-aci.json  
 ```
   
-The template contains parameters. If you havn't set the mandatory ones you will be asked to fill these in before you can deploy the template.
+The template contains parameters. If you haven't set the mandatory ones you will be asked to fill these in before you can deploy the template.
 If you want to set e.g. the `password` parameter you would to it like this:
 ```
 az deployment group create \
@@ -41,7 +41,7 @@ Sets up a single ACI with one node acting as both admin and runtime. Username fo
 
 After the deployment is finshed you can see the deployment Outputs for URLs to the Admin UI and to the runtime node.
 
-For instructions how to set up the system, have a look at the [First configuration](https://curity.io/resources/tutorials/getting-started/setup/first-config/) guide.
+For instructions how to set up the system, have a look at the [First configuration](https://curity.io/resources/learn/first-config/) guide.
 
 ## License
 
